@@ -1,0 +1,6 @@
+{
+  "name": "AVEN Coffee & Pastry",
+  "description": "Specialty coffee roastery and artisanal viennoiserie bakehouse in Batu Pahat, Johor. Order handcrafted espresso, cold brews, and fresh pastries online for counter pickup.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
