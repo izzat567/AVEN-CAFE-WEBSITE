@@ -4,11 +4,13 @@ import { SocialProvider } from '../types';
 interface SocialAuthButtonsProps {
   onSelect: (provider: SocialProvider) => void;
   disabled?: boolean;
+  note?: string | null;
 }
 
 export const SocialAuthButtons: React.FC<SocialAuthButtonsProps> = ({
   onSelect,
   disabled = false,
+  note,
 }) => {
   return (
     <div className="w-full flex flex-col gap-3">
@@ -58,6 +60,12 @@ export const SocialAuthButtons: React.FC<SocialAuthButtonsProps> = ({
         </svg>
         <span>Continue with Apple</span>
       </button>
+
+      {note && (
+        <p role="status" className="font-body-sm text-body-sm text-on-surface-variant text-center mt-0.5">
+          {note}
+        </p>
+      )}
     </div>
   );
 };

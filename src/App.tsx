@@ -143,17 +143,20 @@ export default function App() {
 
   // Simulated Google / Apple sign-in modal state
   const [socialModalProvider, setSocialModalProvider] = useState<SocialProvider | null>(null);
+  const [socialModalNote, setSocialModalNote] = useState<string | null>(null);
+  const [socialFallbackNote, setSocialFallbackNote] = useState<string | null>(null);
   const socialResolverRef = useRef<((val: { name: string; email: string } | null) => void) | null>(
     null
   );
 
   useEffect(() => {
-    registerSimulatedAuthPrompt((provider) => {
+    registerSimulatedAuthPrompt((provider, note) => {
       return new Promise((resolve) => {
         if (socialResolverRef.current) {
           socialResolverRef.current(null);
         }
         socialResolverRef.current = resolve;
+        setSocialModalNote(note ?? null);
         setSocialModalProvider(provider);
       });
     });
@@ -169,6 +172,7 @@ export default function App() {
 
   const handleSocialModalSubmit = (details: { name: string; email: string }) => {
     setSocialModalProvider(null);
+    setSocialModalNote(null);
     const resolve = socialResolverRef.current;
     socialResolverRef.current = null;
     resolve?.(details);
@@ -176,6 +180,7 @@ export default function App() {
 
   const handleSocialModalCancel = () => {
     setSocialModalProvider(null);
+    setSocialModalNote(null);
     const resolve = socialResolverRef.current;
     socialResolverRef.current = null;
     resolve?.(null);
@@ -254,6 +259,7 @@ export default function App() {
       if (window.location.hash !== nextHash) {
         window.location.hash = nextHash;
       }
+      setSocialFallbackNote(null);
       setRouteState(resolved);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
@@ -328,6 +334,7 @@ export default function App() {
       setUser(pub);
       setStoredCart(nextCart);
       setOrders(nextOrders);
+      setSocialFallbackNote(null);
 
       const requestedDest = routeState.returnTo || (pending ? 'menu' : 'profile');
       const resolved = resolveGuardedRoute(
@@ -473,7 +480,10 @@ export default function App() {
   };
 
   const handleSocialSignIn = async (provider: SocialProvider): Promise<string | null> => {
-    const identity = await signInWithProvider(provider);
+    setSocialFallbackNote(null);
+    const identity = await signInWithProvider(provider, {
+      onFallbackNote: (note) => setSocialFallbackNote(note),
+    });
     if (!identity) {
       return null;
     }
@@ -488,6 +498,11 @@ export default function App() {
         ...existing,
         name: existing.name || identity.name,
         providers: nextProviders,
+        providerId: identity.providerId,
+        providerIds: {
+          ...(existing.providerIds ?? {}),
+          [identity.provider]: identity.providerId,
+        },
       };
       const updatedUsers = getUsers().map((u) => (u.id === targetUser.id ? targetUser : u));
       saveUsers(updatedUsers);
@@ -497,6 +512,10 @@ export default function App() {
         name: identity.name,
         email: identity.email.trim().toLowerCase(),
         providers: [identity.provider],
+        providerId: identity.providerId,
+        providerIds: {
+          [identity.provider]: identity.providerId,
+        },
         createdAt: new Date().toISOString(),
       };
       saveUsers([...getUsers(), targetUser]);
@@ -581,6 +600,7 @@ export default function App() {
 
       <SocialSignInModal
         provider={socialModalProvider}
+        note={socialModalNote}
         onSubmit={handleSocialModalSubmit}
         onCancel={handleSocialModalCancel}
       />
@@ -639,6 +659,7 @@ export default function App() {
             onLogin={handleLogin}
             onSocialSignIn={handleSocialSignIn}
             returnTo={routeState.returnTo}
+            socialNote={socialFallbackNote}
           />
         )}
         {currentRoute === 'register' && (
@@ -647,6 +668,7 @@ export default function App() {
             onRegister={handleRegister}
             onSocialSignIn={handleSocialSignIn}
             returnTo={routeState.returnTo}
+            socialNote={socialFallbackNote}
           />
         )}
         {currentRoute === 'forgot-password' && (

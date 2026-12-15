@@ -12,6 +12,7 @@ interface LoginPageProps {
   onLogin: (email: string, password: string) => Promise<string | null>;
   onSocialSignIn: (provider: SocialProvider) => Promise<string | null>;
   returnTo?: PageRoute | null;
+  socialNote?: string | null;
 }
 
 export const LoginPage: React.FC<LoginPageProps> = ({
@@ -19,6 +20,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   onLogin,
   onSocialSignIn,
   returnTo,
+  socialNote,
 }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -89,8 +91,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       if (socialError) {
         setFormError(socialError);
       }
-    } catch {
-      setFormError('Unable to complete sign-in. Please try again.');
+    } catch (err) {
+      setFormError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Unable to complete sign-in. Please try again.'
+      );
     } finally {
       setSubmitting(false);
     }
@@ -249,7 +255,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             <span aria-hidden="true">→</span>
           </button>
 
-          <SocialAuthButtons onSelect={handleSocial} disabled={submitting} />
+          <SocialAuthButtons onSelect={handleSocial} disabled={submitting} note={socialNote} />
         </form>
 
         <p className="mt-7 text-center font-body-sm text-body-sm text-on-surface-variant">

@@ -80,6 +80,8 @@ export interface StoredUser {
   email: string;
   phone?: string;
   providers: AuthProvider[];
+  providerId?: string;
+  providerIds?: Partial<Record<SocialProvider, string>>;
   passwordHash?: string;
   salt?: string;
   createdAt: string;

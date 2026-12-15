@@ -4,12 +4,14 @@ import { SocialProvider } from '../types';
 
 interface SocialSignInModalProps {
   provider: SocialProvider | null;
+  note?: string | null;
   onSubmit: (details: { name: string; email: string }) => void;
   onCancel: () => void;
 }
 
 export const SocialSignInModal: React.FC<SocialSignInModalProps> = ({
   provider,
+  note,
   onSubmit,
   onCancel,
 }) => {
@@ -80,6 +82,11 @@ export const SocialSignInModal: React.FC<SocialSignInModalProps> = ({
           <p className="font-body-sm text-body-sm text-on-surface-variant mt-1.5 leading-relaxed">
             This project simulates Google/Apple sign-in. Enter any name and email.
           </p>
+          {note && (
+            <p className="font-body-sm text-body-sm text-secondary mt-2 bg-surface-container px-3 py-2 rounded-lg">
+              {note}
+            </p>
+          )}
         </div>
 
         <form className="flex flex-col gap-4" onSubmit={handleFormSubmit} noValidate>

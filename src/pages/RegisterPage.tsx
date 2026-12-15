@@ -22,6 +22,7 @@ interface RegisterPageProps {
   }) => Promise<string | null>;
   onSocialSignIn: (provider: SocialProvider) => Promise<string | null>;
   returnTo?: PageRoute | null;
+  socialNote?: string | null;
 }
 
 type FieldKey = 'name' | 'email' | 'phone' | 'password' | 'confirmPassword' | 'agreed';
@@ -31,6 +32,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
   onRegister,
   onSocialSignIn,
   returnTo,
+  socialNote,
 }) => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -139,8 +141,12 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
       if (socialError) {
         setFormError(socialError);
       }
-    } catch {
-      setFormError('Unable to complete sign-in. Please try again.');
+    } catch (err) {
+      setFormError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Unable to complete sign-in. Please try again.'
+      );
     } finally {
       setSubmitting(false);
     }
@@ -499,7 +505,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
               </button>
             </div>
 
-            <SocialAuthButtons onSelect={handleSocial} disabled={submitting} />
+            <SocialAuthButtons onSelect={handleSocial} disabled={submitting} note={socialNote} />
 
             <div className="pt-space-xs text-center">
               <p className="font-body-sm text-body-sm text-on-surface-variant">
